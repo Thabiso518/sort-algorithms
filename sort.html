@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorting Algorithms Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .floating-circles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(10px, 15px) rotate(90deg);
+            }
+            50% {
+                transform: translate(20px, 5px) rotate(180deg);
+            }
+            75% {
+                transform: translate(5px, 20px) rotate(270deg);
+            }
+            100% {
+                transform: translate(0, 0) rotate(360deg);
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            line-height: 1.6;
+        }
+
+        .algorithm-selector {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .algo-btn {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .algo-btn.active {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            border-color: transparent;
+        }
+
+        .visualization-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            gap: 20px;
+        }
+
+        .array-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 300px;
+            width: 100%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .array-bar {
+            width: 40px;
+            margin: 0 5px;
+            background: linear-gradient(to top, #4facfe, #00f2fe);
+            border-radius: 5px 5px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .bar-value {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #startBtn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+        }
+
+        #resetBtn {
+            background: linear-gradient(to right, #ff5e62, #ff9966);
+            color: white;
+        }
+
+        #randomizeBtn {
+            background: linear-gradient(to right, #7f00ff, #e100ff);
+            color: white;
+        }
+
+        #pauseBtn {
+            background: linear-gradient(to right, #ff8c00, #ffcc00);
+            color: white;
+        }
+
+        #stepBtn {
+            background: linear-gradient(to right, #00c9ff, #92fe9d);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .slider-container label {
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 200px;
+        }
+
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 20px;
+            gap: 20px;
+        }
+
+        .info-box {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .info-box h2 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            color: #ffcc00;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 8px;
+        }
+
+        .info-box p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .complexity {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .complexity-item {
+            text-align: center;
+        }
+
+        .complexity-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        .complexity-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .current-step {
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 30px;
+            color: #ffcc00;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .sorted {
+            background: linear-gradient(to top, #56ab2f, #a8e063);
+        }
+
+        .comparing {
+            background: linear-gradient(to top, #ff5e62, #ff9966);
+        }
+
+        .current {
+            background: linear-gradient(to top, #7f00ff, #e100ff);
+        }
+
+        .swapping {
+            background: linear-gradient(to top, #ff8c00, #ffcc00);
+        }
+
+        .pivot {
+            background: linear-gradient(to top, #00c9ff, #92fe9d);
+        }
+
+        .min {
+            background: linear-gradient(to top, #ff0084, #33001b);
+        }
+
+        .code-container {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .code-keyword {
+            color: #569cd6;
+        }
+
+        .code-type {
+            color: #4ec9b0;
+        }
+
+        .code-function {
+            color: #dcdcaa;
+        }
+
+        .code-comment {
+            color: #6a9955;
+        }
+
+        .code-string {
+            color: #ce9178;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 20px;
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            flex: 1;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .comparison-chart {
+            width: 100%;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+        }
+
+        .chart-bar {
+            width: 40px;
+            background: linear-gradient(to top, #4facfe, #00f2fe);
+            border-radius: 5px 5px 0 0;
+            transition: height 0.5s ease;
+            position: relative;
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 0.8rem;
+            color: white;
+        }
+
+        .time-complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .time-complexity-table th, .time-complexity-table td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .time-complexity-table th {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .time-complexity-table tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .quiz-question {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .quiz-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .quiz-option.correct {
+            background: rgba(0, 255, 0, 0.2);
+        }
+
+        .quiz-option.incorrect {
+            background: rgba(255, 0, 0, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .info-panel {
+                flex-direction: column;
+            }
+            
+            .array-bar {
+                width: 30px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .stats-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-circles" id="floatingCircles"></div>
+
+    <div class="container">
+        <header>
+            <h1>Sorting Algorithms Visualization</h1>
+            <p class="subtitle">Explore how different sorting algorithms work with interactive visualizations. Select an algorithm and watch it sort the array step by step.</p>
+        </header>
+
+        <div class="algorithm-selector">
+            <button class="algo-btn active" data-algo="bubble">Bubble Sort</button>
+            <button class="algo-btn" data-algo="quick">Quick Sort</button>
+            <button class="algo-btn" data-algo="selection">Selection Sort</button>
+            <button class="algo-btn" data-algo="insertion">Insertion Sort</button>
+            <button class="algo-btn" data-algo="merge">Merge Sort</button>
+            <button class="algo-btn" data-algo="heap">Heap Sort</button>
+        </div>
+
+        <div class="visualization-area">
+            <div class="array-container" id="arrayContainer">
+                <!-- Array bars will be generated here -->
+            </div>
+            
+            <div class="current-step" id="currentStep">
+                Select an algorithm and click "Start Sorting" to begin
+            </div>
+            
+            <div class="controls">
+                <button id="startBtn">Start Sorting</button>
+                <button id="pauseBtn" disabled>Pause</button>
+                <button id="stepBtn" disabled>Step</button>
+                <button id="resetBtn" disabled>Reset</button>
+                <button id="randomizeBtn">Randomize Array</button>
+            </div>
+            
+            <div class="slider-container">
+                <label for="speedSlider">Animation Speed:</label>
+                <input type="range" id="speedSlider" min="1" max="20" value="10">
+                <span id="speedValue">Medium</span>
+                
+                <label for="sizeSlider" style="margin-left: 20px;">Array Size:</label>
+                <input type="range" id="sizeSlider" min="5" max="30" value="15">
+                <span id="sizeValue">15</span>
+            </div>
+            
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color current"></div>
+                    <span>Current Element</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color comparing"></div>
+                    <span>Being Compared</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color swapping"></div>
+                    <span>Swapping</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color pivot"></div>
+                    <span>Pivot (Quick Sort)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color min"></div>
+                    <span>Minimum (Selection Sort)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color sorted"></div>
+                    <span>Sorted Elements</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-value" id="comparisons">0</div>
+                <div class="stat-label">Comparisons</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="swaps">0</div>
+                <div class="stat-label">Swaps</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="time">0ms</div>
+                <div class="stat-label">Time</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="operations">0</div>
+                <div class="stat-label">Total Operations</div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-box">
+                <h2 id="algoTitle">Bubble Sort</h2>
+                <p id="algoDescription">Bubble Sort is a simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted.</p>
+                <p><strong>How it works:</strong></p>
+                <ol id="algoSteps">
+                    <li>Start from the beginning of the array</li>
+                    <li>Compare each pair of adjacent elements</li>
+                    <li>If they are in the wrong order, swap them</li>
+                    <li>Repeat until no more swaps are needed</li>
+                </ol>
+                
+                <div class="complexity">
+                    <div class="complexity-item">
+                        <div class="complexity-value" id="worstCase">O(n²)</div>
+                        <div class="complexity-label">Worst Case</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-value" id="avgCase">O(n²)</div>
+                        <div class="complexity-label">Average Case</div>
+                    </div>
+                    <div class="complexity-item">
+                        <div class="complexity-value" id="bestCase">O(n)</div>
+                        <div class="complexity-label">Best Case</div>
+                    </div>
+                </div>
+                <p><strong>Time Complexity:</strong> <span id="timeComplexity">O(n²) in worst and average cases, O(n) in best case (when array is already sorted)</span></p>
+                <p><strong>Space Complexity:</strong> <span id="spaceComplexity">O(1) - Bubble Sort is an in-place sorting algorithm</span></p>
+                <p><strong>Stability:</strong> <span id="stability">Yes - Bubble Sort preserves the relative order of equal elements</span></p>
+                
+                <h3 style="margin-top: 20px;">Time Complexity Comparison</h3>
+                <table class="time-complexity-table">
+                    <thead>
+                        <tr>
+                            <th>Algorithm</th>
+                            <th>Best Case</th>
+                            <th>Average Case</th>
+                            <th>Worst Case</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Bubble Sort</td>
+                            <td>O(n)</td>
+                            <td>O(n²)</td>
+                            <td>O(n²)</td>
+                        </tr>
+                        <tr>
+                            <td>Quick Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n log n)</td>
+                            <td>O(n²)</td>
+                        </tr>
+                        <tr>
+                            <td>Selection Sort</td>
+                            <td>O(n²)</td>
+                            <td>O(n²)</td>
+                            <td>O(n²)</td>
+                        </tr>
+                        <tr>
+                            <td>Insertion Sort</td>
+                            <td>O(n)</td>
+                            <td>O(n²)</td>
+                            <td>O(n²)</td>
+                        </tr>
+                        <tr>
+                            <td>Merge Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n log n)</td>
+                            <td>O(n log n)</td>
+                        </tr>
+                        <tr>
+                            <td>Heap Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n log n)</td>
+                            <td>O(n log n)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="info-box">
+                <h2>Java Implementation</h2>
+                <div class="code-container" id="javaCode">
+                    <pre><code>public class BubbleSort {
+    public static void bubbleSort(int[] arr) {
+        int n = arr.length;
+        boolean swapped;
+        
+        for (int i = 0; i < n - 1; i++) {
+            swapped = false;
+            for (int j = 0; j < n - i - 1; j++) {
+                if (arr[j] > arr[j + 1]) {
+                    // Swap arr[j] and arr[j+1]
+                    int temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                    swapped = true;
+                }
+            }
+            // If no two elements were swapped, array is sorted
+            if (!swapped) break;
+        }
+    }
+}</code></pre>
+                </div>
+                
+                <h2 style="margin-top: 20px;">Performance Comparison</h2>
+                <div class="comparison-chart" id="comparisonChart">
+                    <!-- Chart bars will be generated here -->
+                </div>
+                
+                <h2 style="margin-top: 20px;">Algorithm Quiz</h2>
+                <div class="quiz-container">
+                    <div class="quiz-question" id="quizQuestion">
+                        Which sorting algorithm has the best worst-case time complexity?
+                    </div>
+                    <div class="quiz-options" id="quizOptions">
+                        <div class="quiz-option" data-correct="false">Bubble Sort</div>
+                        <div class="quiz-option" data-correct="false">Quick Sort</div>
+                        <div class="quiz-option" data-correct="true">Merge Sort</div>
+                        <div class="quiz-option" data-correct="false">Selection Sort</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const arrayContainer = document.getElementById('arrayContainer');
+            const startBtn = document.getElementById('startBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const stepBtn = document.getElementById('stepBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const randomizeBtn = document.getElementById('randomizeBtn');
+            const speedSlider = document.getElementById('speedSlider');
+            const speedValue = document.getElementById('speedValue');
+            const sizeSlider = document.getElementById('sizeSlider');
+            const sizeValue = document.getElementById('sizeValue');
+            const currentStep = document.getElementById('currentStep');
+            const algoButtons = document.querySelectorAll('.algo-btn');
+            const floatingCircles = document.getElementById('floatingCircles');
+            const comparisonChart = document.getElementById('comparisonChart');
+            const quizQuestion = document.getElementById('quizQuestion');
+            const quizOptions = document.getElementById('quizOptions');
+            
+            // Stats elements
+            const comparisonsEl = document.getElementById('comparisons');
+            const swapsEl = document.getElementById('swaps');
+            const timeEl = document.getElementById('time');
+            const operationsEl = document.getElementById('operations');
+            
+            // Algorithm information elements
+            const algoTitle = document.getElementById('algoTitle');
+            const algoDescription = document.getElementById('algoDescription');
+            const algoSteps = document.getElementById('algoSteps');
+            const worstCase = document.getElementById('worstCase');
+            const avgCase = document.getElementById('avgCase');
+            const bestCase = document.getElementById('bestCase');
+            const timeComplexity = document.getElementById('timeComplexity');
+            const spaceComplexity = document.getElementById('spaceComplexity');
+            const stability = document.getElementById('stability');
+            const javaCode = document.getElementById('javaCode');
+            
+            // Algorithm state
+            let array = [];
+            let isSorting = false;
+            let isPaused = false;
+            let animationSpeed = 500; // ms
+            let currentAlgorithm = 'bubble';
+            let arraySize = 15;
+            
+            // Performance metrics
+            let comparisons = 0;
+            let swaps = 0;
+            let startTime = 0;
+            let operations = 0;
+            
+            // Quiz data
+            const quizQuestions = [
+                {
+                    question: "Which sorting algorithm has the best worst-case time complexity?",
+                    options: [
+                        { text: "Bubble Sort", correct: false },
+                        { text: "Quick Sort", correct: false },
+                        { text: "Merge Sort", correct: true },
+                        { text: "Selection Sort", correct: false }
+                    ]
+                },
+                {
+                    question: "Which algorithm is known for its divide and conquer approach?",
+                    options: [
+                        { text: "Bubble Sort", correct: false },
+                        { text: "Quick Sort", correct: true },
+                        { text: "Selection Sort", correct: false },
+                        { text: "Insertion Sort", correct: false }
+                    ]
+                },
+                {
+                    question: "Which algorithm works well for small datasets or nearly sorted arrays?",
+                    options: [
+                        { text: "Quick Sort", correct: false },
+                        { text: "Heap Sort", correct: false },
+                        { text: "Insertion Sort", correct: true },
+                        { text: "Merge Sort", correct: false }
+                    ]
+                },
+                {
+                    question: "Which algorithm is not stable?",
+                    options: [
+                        { text: "Bubble Sort", correct: false },
+                        { text: "Insertion Sort", correct: false },
+                        { text: "Selection Sort", correct: true },
+                        { text: "Merge Sort", correct: false }
+                    ]
+                }
+            ];
+            let currentQuizIndex = 0;
+            
+            // Algorithm information
+            const algorithms = {
+                bubble: {
+                    name: 'Bubble Sort',
+                    description: 'Bubble Sort is a simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted.',
+                    steps: [
+                        'Start from the beginning of the array',
+                        'Compare each pair of adjacent elements',
+                        'If they are in the wrong order, swap them',
+                        'Repeat until no more swaps are needed'
+                    ],
+                    worstCase: 'O(n²)',
+                    avgCase: 'O(n²)',
+                    bestCase: 'O(n)',
+                    timeComplexity: 'O(n²) in worst and average cases, O(n) in best case (when array is already sorted)',
+                    spaceComplexity: 'O(1) - Bubble Sort is an in-place sorting algorithm',
+                    stability: 'Yes - Bubble Sort preserves the relative order of equal elements',
+                    javaCode: `public class BubbleSort {
+    public static void bubbleSort(int[] arr) {
+        int n = arr.length;
+        boolean swapped;
+        
+        for (int i = 0; i < n - 1; i++) {
+            swapped = false;
+            for (int j = 0; j < n - i - 1; j++) {
+                if (arr[j] > arr[j + 1]) {
+                    // Swap arr[j] and arr[j+1]
+                    int temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                    swapped = true;
+                }
+            }
+            // If no two elements were swapped, array is sorted
+            if (!swapped) break;
+        }
+    }
+}`
+                },
+                quick: {
+                    name: 'Quick Sort',
+                    description: 'Quick Sort is a divide-and-conquer algorithm. It works by selecting a "pivot" element from the array and partitioning the other elements into two sub-arrays according to whether they are less than or greater than the pivot.',
+                    steps: [
+                        'Select a pivot element from the array',
+                        'Partition the array around the pivot',
+                        'Recursively apply the same process to the sub-arrays',
+                        'Combine the sorted sub-arrays'
+                    ],
+                    worstCase: 'O(n²)',
+                    avgCase: 'O(n log n)',
+                    bestCase: 'O(n log n)',
+                    timeComplexity: 'O(n²) in worst case, O(n log n) in average and best cases',
+                    spaceComplexity: 'O(log n) - Quick Sort requires additional space for recursion',
+                    stability: 'No - Quick Sort does not preserve the relative order of equal elements',
+                    javaCode: `public class QuickSort {
+    public static void quickSort(int[] arr, int low, int high) {
+        if (low < high) {
+            // Partition the array and get the pivot index
+            int pi = partition(arr, low, high);
+            
+            // Recursively sort elements before and after partition
+            quickSort(arr, low, pi - 1);
+            quickSort(arr, pi + 1, high);
+        }
+    }
+    
+    private static int partition(int[] arr, int low, int high) {
+        // Choose the rightmost element as pivot
+        int pivot = arr[high];
+        
+        // Index of smaller element
+        int i = low - 1;
+        
+        for (int j = low; j < high; j++) {
+            // If current element is smaller than or equal to pivot
+            if (arr[j] <= pivot) {
+                i++;
+                
+                // Swap arr[i] and arr[j]
+                int temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+        }
+        
+        // Swap arr[i+1] and arr[high] (or pivot)
+        int temp = arr[i + 1];
+        arr[i + 1] = arr[high];
+        arr[high] = temp;
+        
+        return i + 1;
+    }
+}`
+                },
+                selection: {
+                    name: 'Selection Sort',
+                    description: 'Selection Sort is an in-place comparison sorting algorithm. It has O(n²) time complexity, making it inefficient on large lists, and generally performs worse than the similar insertion sort.',
+                    steps: [
+                        'Find the minimum element in the unsorted portion',
+                        'Swap it with the first unsorted element',
+                        'Move the boundary between sorted and unsorted one element forward',
+                        'Repeat until the entire array is sorted'
+                    ],
+                    worstCase: 'O(n²)',
+                    avgCase: 'O(n²)',
+                    bestCase: 'O(n²)',
+                    timeComplexity: 'O(n²) in all cases - Selection Sort has consistent performance',
+                    spaceComplexity: 'O(1) - Selection Sort is an in-place sorting algorithm',
+                    stability: 'No - Selection Sort does not preserve the relative order of equal elements',
+                    javaCode: `public class SelectionSort {
+    public static void selectionSort(int[] arr) {
+        int n = arr.length;
+        
+        for (int i = 0; i < n - 1; i++) {
+            // Find the minimum element in unsorted array
+            int minIdx = i;
+            for (int j = i + 1; j < n; j++) {
+                if (arr[j] < arr[minIdx]) {
+                    minIdx = j;
+                }
+            }
+            
+            // Swap the found minimum element with the first element
+            int temp = arr[minIdx];
+            arr[minIdx] = arr[i];
+            arr[i] = temp;
+        }
+    }
+}`
+                },
+                insertion: {
+                    name: 'Insertion Sort',
+                    description: 'Insertion Sort is a simple sorting algorithm that builds the final sorted array one item at a time. It is much less efficient on large lists than more advanced algorithms such as quicksort, heapsort, or merge sort.',
+                    steps: [
+                        'Start with the second element (index 1)',
+                        'Compare it with the previous elements',
+                        'Insert it in the correct position in the sorted part',
+                        'Repeat for all elements in the array'
+                    ],
+                    worstCase: 'O(n²)',
+                    avgCase: 'O(n²)',
+                    bestCase: 'O(n)',
+                    timeComplexity: 'O(n²) in worst and average cases, O(n) in best case (when array is already sorted)',
+                    spaceComplexity: 'O(1) - Insertion Sort is an in-place sorting algorithm',
+                    stability: 'Yes - Insertion Sort preserves the relative order of equal elements',
+                    javaCode: `public class InsertionSort {
+    public static void insertionSort(int[] arr) {
+        int n = arr.length;
+        
+        for (int i = 1; i < n; i++) {
+            int key = arr[i];
+            int j = i - 1;
+            
+            // Move elements of arr[0..i-1] that are greater than key
+            // to one position ahead of their current position
+            while (j >= 0 && arr[j] > key) {
+                arr[j + 1] = arr[j];
+                j = j - 1;
+            }
+            arr[j + 1] = key;
+        }
+    }
+}`
+                },
+                merge: {
+                    name: 'Merge Sort',
+                    description: 'Merge Sort is a divide-and-conquer algorithm that works by recursively dividing the array into smaller subarrays, sorting those subarrays, and then merging them back together to produce the sorted array.',
+                    steps: [
+                        'Divide the array into two halves',
+                        'Recursively sort each half',
+                        'Merge the two sorted halves',
+                        'Repeat until the entire array is sorted'
+                    ],
+                    worstCase: 'O(n log n)',
+                    avgCase: 'O(n log n)',
+                    bestCase: 'O(n log n)',
+                    timeComplexity: 'O(n log n) in all cases - Merge Sort has consistent performance',
+                    spaceComplexity: 'O(n) - Merge Sort requires additional space proportional to n',
+                    stability: 'Yes - Merge Sort preserves the relative order of equal elements',
+                    javaCode: `public class MergeSort {
+    public static void mergeSort(int[] arr, int left, int right) {
+        if (left < right) {
+            // Find the middle point
+            int mid = left + (right - left) / 2;
+            
+            // Sort first and second halves
+            mergeSort(arr, left, mid);
+            mergeSort(arr, mid + 1, right);
+            
+            // Merge the sorted halves
+            merge(arr, left, mid, right);
+        }
+    }
+    
+    private static void merge(int[] arr, int left, int mid, int right) {
+        // Sizes of two subarrays to be merged
+        int n1 = mid - left + 1;
+        int n2 = right - mid;
+        
+        // Create temporary arrays
+        int[] leftArr = new int[n1];
+        int[] rightArr = new int[n2];
+        
+        // Copy data to temporary arrays
+        for (int i = 0; i < n1; i++) {
+            leftArr[i] = arr[left + i];
+        }
+        for (int j = 0; j < n2; j++) {
+            rightArr[j] = arr[mid + 1 + j];
+        }
+        
+        // Merge the temporary arrays
+        int i = 0, j = 0, k = left;
+        
+        while (i < n1 && j < n2) {
+            if (leftArr[i] <= rightArr[j]) {
+                arr[k] = leftArr[i];
+                i++;
+            } else {
+                arr[k] = rightArr[j];
+                j++;
+            }
+            k++;
+        }
+        
+        // Copy remaining elements of leftArr
+        while (i < n1) {
+            arr[k] = leftArr[i];
+            i++;
+            k++;
+        }
+        
+        // Copy remaining elements of rightArr
+        while (j < n2) {
+            arr[k] = rightArr[j];
+            j++;
+            k++;
+        }
+    }
+}`
+                },
+                heap: {
+                    name: 'Heap Sort',
+                    description: 'Heap Sort is a comparison-based sorting algorithm that uses a binary heap data structure. It works by first building a max heap from the input data, then repeatedly extracting the maximum element from the heap and placing it at the end of the sorted array.',
+                    steps: [
+                        'Build a max heap from the input data',
+                        'At this point, the largest item is stored at the root of the heap',
+                        'Replace it with the last item of the heap, reducing the heap size by 1',
+                        'Heapify the root of the tree',
+                        'Repeat until the heap is empty'
+                    ],
+                    worstCase: 'O(n log n)',
+                    avgCase: 'O(n log n)',
+                    bestCase: 'O(n log n)',
+                    timeComplexity: 'O(n log n) in all cases - Heap Sort has consistent performance',
+                    spaceComplexity: 'O(1) - Heap Sort is an in-place sorting algorithm',
+                    stability: 'No - Heap Sort does not preserve the relative order of equal elements',
+                    javaCode: `public class HeapSort {
+    public static void heapSort(int[] arr) {
+        int n = arr.length;
+        
+        // Build heap (rearrange array)
+        for (int i = n / 2 - 1; i >= 0; i--) {
+            heapify(arr, n, i);
+        }
+        
+        // One by one extract an element from heap
+        for (int i = n - 1; i > 0; i--) {
+            // Move current root to end
+            int temp = arr[0];
+            arr[0] = arr[i];
+            arr[i] = temp;
+            
+            // Call max heapify on the reduced heap
+            heapify(arr, i, 0);
+        }
+    }
+    
+    private static void heapify(int[] arr, int n, int i) {
+        int largest = i; // Initialize largest as root
+        int left = 2 * i + 1;
+        int right = 2 * i + 2;
+        
+        // If left child is larger than root
+        if (left < n && arr[left] > arr[largest]) {
+            largest = left;
+        }
+        
+        // If right child is larger than largest so far
+        if (right < n && arr[right] > arr[largest]) {
+            largest = right;
+        }
+        
+        // If largest is not root
+        if (largest != i) {
+            int swap = arr[i];
+            arr[i] = arr[largest];
+            arr[largest] = swap;
+            
+            // Recursively heapify the affected sub-tree
+            heapify(arr, n, largest);
+        }
+    }
+}`
+                }
+            };
+            
+            // Create floating circles
+            createFloatingCircles();
+            
+            // Initialize the array
+            initializeArray();
+            updateAlgorithmInfo();
+            updateQuiz();
+            createComparisonChart();
+            
+            // Event listeners
+            startBtn.addEventListener('click', startSorting);
+            pauseBtn.addEventListener('click', togglePause);
+            stepBtn.addEventListener('click', stepSorting);
+            resetBtn.addEventListener('click', resetArray);
+            randomizeBtn.addEventListener('click', randomizeArray);
+            speedSlider.addEventListener('input', updateSpeed);
+            sizeSlider.addEventListener('input', updateSize);
+            
+            // Algorithm selection
+            algoButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // If sorting is in progress, stop it first
+                    if (isSorting) {
+                        isSorting = false;
+                        resetControls();
+                    }
+                    
+                    // Remove active class from all buttons
+                    algoButtons.forEach(btn => btn.classList.remove('active'));
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    // Update current algorithm
+                    currentAlgorithm = this.getAttribute('data-algo');
+                    updateAlgorithmInfo();
+                    
+                    resetArray();
+                });
+            });
+            
+            // Quiz option selection
+            quizOptions.addEventListener('click', function(e) {
+                if (e.target.classList.contains('quiz-option')) {
+                    const options = quizOptions.querySelectorAll('.quiz-option');
+                    options.forEach(option => {
+                        option.classList.remove('correct', 'incorrect');
+                        if (option.getAttribute('data-correct') === 'true') {
+                            option.classList.add('correct');
+                        } else if (option === e.target) {
+                            option.classList.add('incorrect');
+                        }
+                    });
+                    
+                    // Move to next question after a delay
+                    setTimeout(() => {
+                        currentQuizIndex = (currentQuizIndex + 1) % quizQuestions.length;
+                        updateQuiz();
+                    }, 2000);
+                }
+            });
+            
+            // Create floating circles
+            function createFloatingCircles() {
+                const colors = [
+                    'rgba(255, 255, 255, 0.1)',
+                    'rgba(255, 255, 255, 0.08)',
+                    'rgba(255, 255, 255, 0.06)',
+                    'rgba(255, 255, 255, 0.04)'
+                ];
+                
+                for (let i = 0; i < 15; i++) {
+                    const circle = document.createElement('div');
+                    circle.classList.add('circle');
+                    
+                    // Random size between 20 and 100px
+                    const size = Math.floor(Math.random() * 80) + 20;
+                    circle.style.width = `${size}px`;
+                    circle.style.height = `${size}px`;
+                    
+                    // Random position
+                    circle.style.left = `${Math.random() * 100}%`;
+                    circle.style.top = `${Math.random() * 100}%`;
+                    
+                    // Random color
+                    circle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    // Random animation duration and delay
+                    circle.style.animationDuration = `${15 + Math.random() * 10}s`;
+                    circle.style.animationDelay = `${Math.random() * 5}s`;
+                    
+                    floatingCircles.appendChild(circle);
+                }
+            }
+            
+            // Create comparison chart
+            function createComparisonChart() {
+                comparisonChart.innerHTML = '';
+                const algorithms = ['Bubble', 'Quick', 'Selection', 'Insertion', 'Merge', 'Heap'];
+                const worstCaseTimes = [100, 80, 95, 90, 60, 65];
+                const maxTime = Math.max(...worstCaseTimes);
+                
+                algorithms.forEach((algo, index) => {
+                    const bar = document.createElement('div');
+                    bar.className = 'chart-bar';
+                    bar.style.height = `${(worstCaseTimes[index] / maxTime) * 100}%`;
+                    
+                    const label = document.createElement('div');
+                    label.className = 'chart-label';
+                    label.textContent = algo;
+                    
+                    bar.appendChild(label);
+                    comparisonChart.appendChild(bar);
+                });
+            }
+            
+            // Update quiz
+            function updateQuiz() {
+                const quiz = quizQuestions[currentQuizIndex];
+                quizQuestion.textContent = quiz.question;
+                
+                quizOptions.innerHTML = '';
+                quiz.options.forEach(option => {
+                    const optionEl = document.createElement('div');
+                    optionEl.className = 'quiz-option';
+                    optionEl.textContent = option.text;
+                    optionEl.setAttribute('data-correct', option.correct);
+                    quizOptions.appendChild(optionEl);
+                });
+            }
+            
+            // Update algorithm information
+            function updateAlgorithmInfo() {
+                const algo = algorithms[currentAlgorithm];
+                algoTitle.textContent = algo.name;
+                algoDescription.textContent = algo.description;
+                
+                // Update steps
+                algoSteps.innerHTML = '';
+                algo.steps.forEach(step => {
+                    const li = document.createElement('li');
+                    li.textContent = step;
+                    algoSteps.appendChild(li);
+                });
+                
+                // Update complexity
+                worstCase.textContent = algo.worstCase;
+                avgCase.textContent = algo.avgCase;
+                bestCase.textContent = algo.bestCase;
+                timeComplexity.textContent = algo.timeComplexity;
+                spaceComplexity.textContent = algo.spaceComplexity;
+                stability.textContent = algo.stability;
+                
+                // Update Java code
+                javaCode.innerHTML = `<pre><code>${algo.javaCode}</code></pre>`;
+                
+                // Apply syntax highlighting to Java code
+                applySyntaxHighlighting();
+            }
+            
+            // Apply syntax highlighting to Java code
+            function applySyntaxHighlighting() {
+                const codeElement = javaCode.querySelector('code');
+                let code = codeElement.textContent;
+                
+                // Keywords
+                const keywords = ['public', 'class', 'static', 'void', 'int', 'boolean', 'if', 'else', 'for', 'while', 'return', 'new', 'private', 'true', 'false', 'break'];
+                keywords.forEach(keyword => {
+                    const regex = new RegExp(`\\b${keyword}\\b`, 'g');
+                    code = code.replace(regex, `<span class="code-keyword">${keyword}</span>`);
+                });
+                
+                // Types
+                const types = ['String', 'Integer', 'Boolean', 'Array'];
+                types.forEach(type => {
+                    const regex = new RegExp(`\\b${type}\\b`, 'g');
+                    code = code.replace(regex, `<span class="code-type">${type}</span>`);
+                });
+                
+                // Functions
+                const functions = ['bubbleSort', 'quickSort', 'selectionSort', 'insertionSort', 'mergeSort', 'heapSort', 'partition', 'merge', 'heapify'];
+                functions.forEach(func => {
+                    const regex = new RegExp(`\\b${func}\\b`, 'g');
+                    code = code.replace(regex, `<span class="code-function">${func}</span>`);
+                });
+                
+                // Comments
+                code = code.replace(/\/\/.*$/gm, '<span class="code-comment">$&</span>');
+                
+                // Strings
+                code = code.replace(/"([^"]*)"/g, '<span class="code-string">"$1"</span>');
+                
+                codeElement.innerHTML = code;
+            }
+            
+            // Initialize array with random values
+            function initializeArray() {
+                array = [];
+                
+                for (let i = 0; i < arraySize; i++) {
+                    array.push(Math.floor(Math.random() * 95) + 5);
+                }
+                
+                renderArray();
+            }
+            
+            // Render the array as bars
+            function renderArray(highlightIndices = {}) {
+                arrayContainer.innerHTML = '';
+                const maxValue = Math.max(...array);
+                
+                array.forEach((value, index) => {
+                    const bar = document.createElement('div');
+                    bar.className = 'array-bar';
+                    bar.style.height = `${(value / maxValue) * 100}%`;
+                    
+                    // Add value label
+                    const valueLabel = document.createElement('div');
+                    valueLabel.className = 'bar-value';
+                    valueLabel.textContent = value;
+                    bar.appendChild(valueLabel);
+                    
+                    // Apply highlighting based on state
+                    if (highlightIndices.current && highlightIndices.current.includes(index)) {
+                        bar.classList.add('current');
+                    } else if (highlightIndices.comparing && highlightIndices.comparing.includes(index)) {
+                        bar.classList.add('comparing');
+                    } else if (highlightIndices.swapping && highlightIndices.swapping.includes(index)) {
+                        bar.classList.add('swapping');
+                    } else if (highlightIndices.pivot && highlightIndices.pivot.includes(index)) {
+                        bar.classList.add('pivot');
+                    } else if (highlightIndices.min && highlightIndices.min.includes(index)) {
+                        bar.classList.add('min');
+                    } else if (highlightIndices.sorted && highlightIndices.sorted.includes(index)) {
+                        bar.classList.add('sorted');
+                    }
+                    
+                    arrayContainer.appendChild(bar);
+                });
+            }
+            
+            // Start the sorting algorithm
+            function startSorting() {
+                if (isSorting) return;
+                
+                isSorting = true;
+                isPaused = false;
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                stepBtn.disabled = false;
+                resetBtn.disabled = false;
+                randomizeBtn.disabled = true;
+                
+                // Reset performance metrics
+                comparisons = 0;
+                swaps = 0;
+                operations = 0;
+                startTime = performance.now();
+                updateStats();
+                
+                // Create a copy of the array for sorting
+                const sortingArray = [...array];
+                
+                // Call the appropriate sorting algorithm
+                switch(currentAlgorithm) {
+                    case 'bubble':
+                        bubbleSort(sortingArray);
+                        break;
+                    case 'quick':
+                        quickSort(sortingArray, 0, sortingArray.length - 1);
+                        break;
+                    case 'selection':
+                        selectionSort(sortingArray);
+                        break;
+                    case 'insertion':
+                        insertionSort(sortingArray);
+                        break;
+                    case 'merge':
+                        mergeSort(sortingArray, 0, sortingArray.length - 1);
+                        break;
+                    case 'heap':
+                        heapSort(sortingArray);
+                        break;
+                }
+            }
+            
+            // Toggle pause state
+            function togglePause() {
+                isPaused = !isPaused;
+                pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+            }
+            
+            // Step through the algorithm
+            function stepSorting() {
+                // This would require a more complex implementation with generators
+                // For now, we'll just resume briefly and then pause again
+                if (isPaused) {
+                    isPaused = false;
+                    setTimeout(() => {
+                        isPaused = true;
+                    }, animationSpeed);
+                }
+            }
+            
+            // Reset controls to initial state
+            function resetControls() {
+                isSorting = false;
+                isPaused = false;
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                stepBtn.disabled = true;
+                resetBtn.disabled = true;
+                randomizeBtn.disabled = false;
+                pauseBtn.textContent = 'Pause';
+            }
+            
+            // Update performance stats
+            function updateStats() {
+                comparisonsEl.textContent = comparisons;
+                swapsEl.textContent = swaps;
+                operationsEl.textContent = operations;
+                
+                if (startTime > 0) {
+                    const elapsed = performance.now() - startTime;
+                    timeEl.textContent = `${Math.round(elapsed)}ms`;
+                }
+            }
+            
+            // Bubble Sort implementation
+            async function bubbleSort(arr) {
+                let n = arr.length;
+                let swapped;
+                
+                do {
+                    swapped = false;
+                    for (let i = 0; i < n - 1; i++) {
+                        // Check if sorting was stopped
+                        if (!isSorting) return;
+                        
+                        // Check if paused
+                        while (isPaused && isSorting) {
+                            await sleep(100);
+                        }
+                        
+                        // Highlight the elements being compared
+                        comparisons++;
+                        operations++;
+                        updateStats();
+                        
+                        currentStep.textContent = `Comparing elements at positions ${i} and ${i+1}: ${arr[i]} and ${arr[i+1]}`;
+                        renderArray({
+                            comparing: [i, i+1],
+                            sorted: Array.from({length: arr.length - n}, (_, idx) => idx + n)
+                        });
+                        await sleep(animationSpeed);
+                        
+                        if (arr[i] > arr[i+1]) {
+                            // Swap elements
+                            swaps++;
+                            operations++;
+                            updateStats();
+                            
+                            currentStep.textContent = `Swapping ${arr[i]} and ${arr[i+1]} because they are in the wrong order`;
+                            renderArray({
+                                swapping: [i, i+1],
+                                sorted: Array.from({length: arr.length - n}, (_, idx) => idx + n)
+                            });
+                            await sleep(animationSpeed);
+                            
+                            [arr[i], arr[i+1]] = [arr[i+1], arr[i]];
+                            swapped = true;
+                            
+                            // Update the visualization
+                            array = [...arr];
+                            renderArray({
+                                sorted: Array.from({length: arr.length - n}, (_, idx) => idx + n)
+                            });
+                            await sleep(animationSpeed);
+                        }
+                    }
+                    n--;
+                } while (swapped && isSorting);
+                
+                // Sorting completed
+                if (isSorting) {
+                    currentStep.textContent = "Sorting completed! The array is now fully sorted.";
+                    renderArray({
+                        sorted: Array.from({length: arr.length}, (_, i) => i)
+                    });
+                    
+                    resetControls();
+                }
+            }
+            
+            // Quick Sort implementation
+            async function quickSort(arr, low, high) {
+                if (low < high && isSorting) {
+                    // Partition the array and get the pivot index
+                    let pivotIndex = await partition(arr, low, high);
+                    
+                    // Recursively sort elements before and after partition
+                    await quickSort(arr, low, pivotIndex - 1);
+                    await quickSort(arr, pivotIndex + 1, high);
+                } else if (low === high && isSorting) {
+                    // Mark single element as sorted
+                    renderArray({
+                        sorted: [low]
+                    });
+                    await sleep(animationSpeed);
+                }
+                
+                // Check if sorting is complete
+                if (low === 0 && high === arr.length - 1 && isSorting) {
+                    currentStep.textContent = "Sorting completed! The array is now fully sorted.";
+                    renderArray({
+                        sorted: Array.from({length: arr.length}, (_, i) => i)
+                    });
+                    
+                    resetControls();
+                }
+            }
+            
+            // Partition function for Quick Sort
+            async function partition(arr, low, high) {
+                // Choose the rightmost element as pivot
+                let pivot = arr[high];
+                
+                currentStep.textContent = `Selecting pivot: ${pivot} at position ${high}`;
+                renderArray({
+                    pivot: [high],
+                    current: Array.from({length: high - low + 1}, (_, i) => i + low)
+                });
+                await sleep(animationSpeed);
+                
+                // Index of smaller element (indicates the right position of pivot)
+                let i = low - 1;
+                
+                for (let j = low; j < high; j++) {
+                    // Check if sorting was stopped
+                    if (!isSorting) return i + 1;
+                    
+                    // Check if paused
+                    while (isPaused && isSorting) {
+                        await sleep(100);
+                    }
+                    
+                    // If current element is smaller than or equal to pivot
+                    comparisons++;
+                    operations++;
+                    updateStats();
+                    
+                    currentStep.textContent = `Comparing element at position ${j} (${arr[j]}) with pivot (${pivot})`;
+                    renderArray({
+                        pivot: [high],
+                        comparing: [j],
+                        current: Array.from({length: high - low + 1}, (_, idx) => idx + low)
+                    });
+                    await sleep(animationSpeed);
+                    
+                    if (arr[j] <= pivot) {
+                        i++; // Increment index of smaller element
+                        
+                        if (i !== j) {
+                            swaps++;
+                            operations++;
+                            updateStats();
+                            
+                            currentStep.textContent = `Swapping elements at positions ${i} and ${j}`;
+                            renderArray({
+                                pivot: [high],
+                                swapping: [i, j],
+                                current: Array.from({length: high - low + 1}, (_, idx) => idx + low)
+                            });
+                            await sleep(animationSpeed);
+                            
+                            [arr[i], arr[j]] = [arr[j], arr[i]];
+                            
+                            // Update the visualization
+                            array = [...arr];
+                            renderArray({
+                                pivot: [high],
+                                current: Array.from({length: high - low + 1}, (_, idx) => idx + low)
+                            });
+                            await sleep(animationSpeed);
+                        }
+                    }
+                }
+                
+                // Place the pivot in the correct position
+                swaps++;
+                operations++;
+                updateStats();
+                
+                currentStep.textContent = `Placing pivot ${pivot} in its correct position at ${i+1}`;
+                renderArray({
+                    swapping: [i+1, high],
+                    current: Array.from({length: high - low + 1}, (_, idx) => idx + low)
+                });
+                await sleep(animationSpeed);
+                
+                [arr[i+1], arr[high]] = [arr[high], arr[i+1]];
+                
+                // Update the visualization
+                array = [...arr];
+                renderArray({
+                    sorted: [i+1],
+                    current: Array.from({length: high - low + 1}, (_, idx) => idx + low)
+                });
+                await sleep(animationSpeed);
+                
+                return i + 1;
+            }
+            
+            // Selection Sort implementation
+            async function selectionSort(arr) {
+                let n = arr.length;
+                
+                for (let i = 0; i < n - 1 && isSorting; i++) {
+                    // Find the minimum element in the unsorted array
+                    let minIndex = i;
+                    
+                    currentStep.textContent = `Looking for the minimum element in the unsorted portion starting at position ${i}`;
+                    renderArray({
+                        current: [i],
+                        sorted: Array.from({length: i}, (_, idx) => idx)
+                    });
+                    await sleep(animationSpeed);
+                    
+                    for (let j = i + 1; j < n && isSorting; j++) {
+                        // Check if paused
+                        while (isPaused && isSorting) {
+                            await sleep(100);
+                        }
+                        
+                        comparisons++;
+                        operations++;
+                        updateStats();
+                        
+                        currentStep.textContent = `Comparing current minimum ${arr[minIndex]} with element ${arr[j]} at position ${j}`;
+                        renderArray({
+                            current: [minIndex],
+                            comparing: [j],
+                            sorted: Array.from({length: i}, (_, idx) => idx)
+                        });
+                        await sleep(animationSpeed);
+                        
+                        if (arr[j] < arr[minIndex]) {
+                            minIndex = j;
+                            
+                            currentStep.textContent = `New minimum found: ${arr[minIndex]} at position ${minIndex}`;
+                            renderArray({
+                                min: [minIndex],
+                                sorted: Array.from({length: i}, (_, idx) => idx)
+                            });
+                            await sleep(animationSpeed);
+                        }
+                    }
+                    
+                    // Swap the found minimum element with the first element
+                    if (minIndex !== i && isSorting) {
+                        swaps++;
+                        operations++;
+                        updateStats();
+                        
+                        currentStep.textContent = `Swapping ${arr[i]} at position ${i} with minimum ${arr[minIndex]} at position ${minIndex}`;
+                        renderArray({
+                            swapping: [i, minIndex],
+                            sorted: Array.from({length: i}, (_, idx) => idx)
+                        });
+                        await sleep(animationSpeed);
+                        
+                        [arr[i], arr[minIndex]] = [arr[minIndex], arr[i]];
+                        
+                        // Update the visualization
+                        array = [...arr];
+                        renderArray({
+                            sorted: Array.from({length: i + 1}, (_, idx) => idx)
+                        });
+                        await sleep(animationSpeed);
+                    } else if (isSorting) {
+                        currentStep.textContent = `Element ${arr[i]} is already in the correct position`;
+                        renderArray({
+                            sorted: Array.from({length: i + 1}, (_, idx) => idx)
+                        });
+                        await sleep(animationSpeed);
+                    }
+                }
+                
+                // Sorting completed
+                if (isSorting) {
+                    currentStep.textContent = "Sorting completed! The array is now fully sorted.";
+                    renderArray({
+                        sorted: Array.from({length: arr.length}, (_, i) => i)
+                    });
+                    
+                    resetControls();
+                }
+            }
+            
+            // Insertion Sort implementation
+            async function insertionSort(arr) {
+                let n = arr.length;
+                
+                for (let i = 1; i < n && isSorting; i++) {
+                    let key = arr[i];
+                    let j = i - 1;
+                    
+                    currentStep.textContent = `Processing element ${key} at position ${i}`;
+                    renderArray({
+                        current: [i],
+                        sorted: Array.from({length: i}, (_, idx) => idx)
+                    });
+                    await sleep(animationSpeed);
+                    
+                    // Move elements of arr[0..i-1] that are greater than key
+                    // to one position ahead of their current position
+                    while (j >= 0 && arr[j] > key && isSorting) {
+                        // Check if paused
+                        while (isPaused && isSorting) {
+                            await sleep(100);
+                        }
+                        
+                        comparisons++;
+                        operations++;
+                        updateStats();
+                        
+                        currentStep.textContent = `Shifting element ${arr[j]} from position ${j} to position ${j+1}`;
+                        renderArray({
+                            current: [j+1],
+                            comparing: [j],
+                            sorted: Array.from({length: i}, (_, idx) => idx)
+                        });
+                        await sleep(animationSpeed);
+                        
+                        arr[j + 1] = arr[j];
+                        j = j - 1;
+                        
+                        // Update the visualization
+                        array = [...arr];
+                        renderArray({
+                            current: [j+1],
+                            sorted: Array.from({length: i}, (_, idx) => idx)
+                        });
+                        await sleep(animationSpeed);
+                    }
+                    
+                    // Place the key in its correct position
+                    arr[j + 1] = key;
+                    
+                    currentStep.textContent = `Placing ${key} at position ${j+1}`;
+                    renderArray({
+                        current: [j+1],
+                        sorted: Array.from({length: i + 1}, (_, idx) => idx)
+                    });
+                    await sleep(animationSpeed);
+                    
+                    // Update the visualization
+                    array = [...arr];
+                    renderArray({
+                        sorted: Array.from({length: i + 1}, (_, idx) => idx)
+                    });
+                    await sleep(animationSpeed);
+                }
+                
+                // Sorting completed
+                if (isSorting) {
+                    currentStep.textContent = "Sorting completed! The array is now fully sorted.";
+                    renderArray({
+                        sorted: Array.from({length: arr.length}, (_, i) => i)
+                    });
+                    
+                    resetControls();
+                }
+            }
+            
+            // Merge Sort implementation
+            async function mergeSort(arr, left, right) {
+                if (left >= right || !isSorting) return;
+                
+                const mid = Math.floor((left + right) / 2);
+                
+                // Visualize the split
+                currentStep.textContent = `Splitting array from index ${left} to ${right} at midpoint ${mid}`;
+                renderArray({
+                    comparing: Array.from({length: right - left + 1}, (_, i) => i + left)
+                });
+                
+                await sleep(animationSpeed * 2);
+                
+                // Recursively sort left and right halves
+                await mergeSort(arr, left, mid);
+                await mergeSort(arr, mid + 1, right);
+                
+                // Merge the sorted halves
+                await merge(arr, left, mid, right);
+                
+                // Check if sorting is complete
+                if (left === 0 && right === arr.length - 1 && isSorting) {
+                    currentStep.textContent = "Sorting completed! The array is now fully sorted.";
+                    renderArray({
+                        sorted: Array.from({length: arr.length}, (_, i) => i)
+                    });
+                    
+                    resetControls();
+                }
+            }
+            
+            // Merge function for Merge Sort
+            async function merge(arr, left, mid, right) {
+                const leftArray = arr.slice(left, mid + 1);
+                const rightArray = arr.slice(mid + 1, right + 1);
+                
+                let i = 0, j = 0, k = left;
+                
+                currentStep.textContent = `Merging two sorted subarrays: [${leftArray.join(', ')}] and [${rightArray.join(', ')}]`;
+                
+                // Visualize the two subarrays being merged
+                renderArray({
+                    comparing: Array.from({length: right - left + 1}, (_, idx) => idx + left)
+                });
+                
+                await sleep(animationSpeed);
+                
+                while (i < leftArray.length && j < rightArray.length && isSorting) {
+                    // Check if paused
+                    while (isPaused && isSorting) {
+                        await sleep(100);
+                    }
+                    
+                    // Highlight the elements being compared
+                    comparisons++;
+                    operations++;
+                    updateStats();
+                    
+                    renderArray({
+                        comparing: [left + i, mid + 1 + j],
+                        current: Array.from({length: right - left + 1}, (_, idx) => idx + left)
+                    });
+                    
+                    currentStep.textContent = `Comparing ${leftArray[i]} and ${rightArray[j]}`;
+                    await sleep(animationSpeed);
+                    
+                    if (leftArray[i] <= rightArray[j]) {
+                        arr[k] = leftArray[i];
+                        i++;
+                    } else {
+                        arr[k] = rightArray[j];
+                        j++;
+                    }
+                    
+                    // Update the visualization with the new value
+                    array = [...arr];
+                    renderArray({
+                        current: [k],
+                        comparing: Array.from({length: right - left + 1}, (_, idx) => idx + left)
+                    });
+                    
+                    currentStep.textContent = `Placed ${arr[k]} at position ${k}`;
+                    await sleep(animationSpeed);
+                    
+                    k++;
+                }
+                
+                // Copy any remaining elements from leftArray
+                while (i < leftArray.length && isSorting) {
+                    arr[k] = leftArray[i];
+                    
+                    array = [...arr];
+                    renderArray({
+                        current: [k],
+                        comparing: Array.from({length: right - left + 1}, (_, idx) => idx + left)
+                    });
+                    
+                    currentStep.textContent = `Placed remaining element ${arr[k]} from left subarray`;
+                    await sleep(animationSpeed);
+                    
+                    i++;
+                    k++;
+                }
+                
+                // Copy any remaining elements from rightArray
+                while (j < rightArray.length && isSorting) {
+                    arr[k] = rightArray[j];
+                    
+                    array = [...arr];
+                    renderArray({
+                        current: [k],
+                        comparing: Array.from({length: right - left + 1}, (_, idx) => idx + left)
+                    });
+                    
+                    currentStep.textContent = `Placed remaining element ${arr[k]} from right subarray`;
+                    await sleep(animationSpeed);
+                    
+                    j++;
+                    k++;
+                }
+                
+                // Mark this segment as sorted
+                currentStep.textContent = `Successfully merged subarray from index ${left} to ${right}`;
+                renderArray({
+                    sorted: Array.from({length: right - left + 1}, (_, idx) => idx + left)
+                });
+                
+                await sleep(animationSpeed);
+            }
+            
+            // Heap Sort implementation
+            async function heapSort(arr) {
+                let n = arr.length;
+                
+                // Build max heap
+                currentStep.textContent = "Building max heap from the array";
+                await buildMaxHeap(arr);
+                
+                // Extract elements from heap one by one
+                for (let i = n - 1; i > 0 && isSorting; i--) {
+                    // Check if paused
+                    while (isPaused && isSorting) {
+                        await sleep(100);
+                    }
+                    
+                    // Move current root to end
+                    swaps++;
+                    operations++;
+                    updateStats();
+                    
+                    currentStep.textContent = `Moving current root (${arr[0]}) to position ${i}`;
+                    renderArray({
+                        swapping: [0, i],
+                        sorted: Array.from({length: arr.length - i - 1}, (_, idx) => idx + i + 1)
+                    });
+                    await sleep(animationSpeed);
+                    
+                    [arr[0], arr[i]] = [arr[i], arr[0]];
+                    array = [...arr];
+                    renderArray({
+                        sorted: Array.from({length: arr.length - i}, (_, idx) => idx + i)
+                    });
+                    await sleep(animationSpeed);
+                    
+                    // Reduce heap size and heapify the root
+                    n--;
+                    currentStep.textContent = `Reducing heap size to ${n} and heapifying the root`;
+                    await heapify(arr, n, 0);
+                }
+                
+                // Sorting completed
+                if (isSorting) {
+                    currentStep.textContent = "Sorting completed! The array is now fully sorted.";
+                    renderArray({
+                        sorted: Array.from({length: arr.length}, (_, i) => i)
+                    });
+                    
+                    resetControls();
+                }
+            }
+            
+            // Build max heap
+            async function buildMaxHeap(arr) {
+                let n = arr.length;
+                for (let i = Math.floor(n / 2) - 1; i >= 0 && isSorting; i--) {
+                    currentStep.textContent = `Heapifying subtree rooted at index ${i}`;
+                    renderArray({
+                        comparing: [i]
+                    });
+                    await sleep(animationSpeed);
+                    await heapify(arr, n, i);
+                }
+            }
+            
+            // Heapify function
+            async function heapify(arr, n, i) {
+                const left = 2 * i + 1;
+                const right = 2 * i + 2;
+                let largest = i;
+                
+                // Compare with left child
+                if (left < n && isSorting) {
+                    comparisons++;
+                    operations++;
+                    updateStats();
+                    
+                    currentStep.textContent = `Comparing parent at index ${i} (${arr[i]}) with left child at index ${left} (${arr[left]})`;
+                    renderArray({
+                        comparing: [i, left],
+                        current: [i]
+                    });
+                    await sleep(animationSpeed);
+                    
+                    if (arr[left] > arr[largest]) {
+                        largest = left;
+                    }
+                }
+                
+                // Compare with right child
+                if (right < n && isSorting) {
+                    comparisons++;
+                    operations++;
+                    updateStats();
+                    
+                    currentStep.textContent = `Comparing current largest at index ${largest} (${arr[largest]}) with right child at index ${right} (${arr[right]})`;
+                    renderArray({
+                        comparing: [largest, right],
+                        current: [i]
+                    });
+                    await sleep(animationSpeed);
+                    
+                    if (arr[right] > arr[largest]) {
+                        largest = right;
+                    }
+                }
+                
+                // If largest is not the root, swap and continue heapifying
+                if (largest !== i && isSorting) {
+                    swaps++;
+                    operations++;
+                    updateStats();
+                    
+                    currentStep.textContent = `Swapping parent at index ${i} (${arr[i]}) with child at index ${largest} (${arr[largest]})`;
+                    renderArray({
+                        swapping: [i, largest],
+                        current: [i]
+                    });
+                    await sleep(animationSpeed);
+                    
+                    [arr[i], arr[largest]] = [arr[largest], arr[i]];
+                    array = [...arr];
+                    renderArray({
+                        current: [largest]
+                    });
+                    await sleep(animationSpeed);
+                    
+                    // Recursively heapify the affected subtree
+                    await heapify(arr, n, largest);
+                } else if (isSorting) {
+                    currentStep.textContent = `Heap property satisfied for subtree rooted at index ${i}`;
+                    await sleep(animationSpeed);
+                }
+            }
+            
+            // Reset the array to its initial state
+            function resetArray() {
+                isSorting = false;
+                isPaused = false;
+                
+                initializeArray();
+                currentStep.textContent = "Array has been reset. Click 'Start Sorting' to begin.";
+                resetControls();
+                
+                // Reset performance metrics
+                comparisons = 0;
+                swaps = 0;
+                operations = 0;
+                startTime = 0;
+                updateStats();
+            }
+            
+            // Generate a new random array
+            function randomizeArray() {
+                if (isSorting) return;
+                
+                initializeArray();
+                currentStep.textContent = "New random array generated. Click 'Start Sorting' to begin.";
+            }
+            
+            // Update animation speed based on slider value
+            function updateSpeed() {
+                const value = parseInt(speedSlider.value);
+                
+                // Convert slider value to speed (1 = slowest, 20 = fastest)
+                animationSpeed = 1000 - (value * 45);
+                
+                // Update speed label
+                if (value <= 5) {
+                    speedValue.textContent = "Slow";
+                } else if (value <= 15) {
+                    speedValue.textContent = "Medium";
+                } else {
+                    speedValue.textContent = "Fast";
+                }
+            }
+            
+            // Update array size based on slider value
+            function updateSize() {
+                const value = parseInt(sizeSlider.value);
+                arraySize = value;
+                sizeValue.textContent = value;
+                
+                if (!isSorting) {
+                    initializeArray();
+                }
+            }
+            
+            // Utility function to pause execution
+            function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        });
+    </script>
+</body>
+</html>
